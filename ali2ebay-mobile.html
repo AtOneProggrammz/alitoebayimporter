@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ali→eBay">
+<meta name="theme-color" content="#0a0a12">
+<title>Ali → eBay</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg:       #0a0a12;
+    --surface:  #12121e;
+    --border:   #1e1e2e;
+    --border2:  #2a2a3e;
+    --orange:   #ff5e1a;
+    --blue:     #2979ff;
+    --green:    #00e676;
+    --text:     #f0f0f8;
+    --muted:    #6060a0;
+    --dim:      #30304a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 56px 20px 20px;
+    background: linear-gradient(180deg, #0f0f1e 0%, transparent 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -40px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(255,94,26,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(41,121,255,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--orange), var(--blue));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--orange), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .tagline {
+    font-size: 13px;
+    color: var(--muted);
+    position: relative;
+    z-index: 1;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── Main ── */
+  .main {
+    padding: 0 16px 120px;
+  }
+
+  /* ── Input card ── */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .url-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .url-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1.5px solid var(--border2);
+    border-radius: 12px;
+    padding: 13px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    resize: none;
+    min-height: 48px;
+    max-height: 100px;
+    transition: border-color 0.2s;
+    line-height: 1.4;
+  }
+  .url-input:focus { border-color: var(--blue); }
+  .url-input::placeholder { color: var(--dim); }
+
+  .paste-btn {
+    width: 48px; height: 48px; flex-shrink: 0;
+    background: var(--border2);
+    border: none; border-radius: 12px;
+    color: var(--text); font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, transform 0.1s;
+    -webkit-user-select: none;
+  }
+  .paste-btn:active { transform: scale(0.93); background: var(--border); }
+
+  .fetch-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--orange) 0%, #ff8c42 100%);
+    border: none; border-radius: 14px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 6px 24px rgba(255,94,26,0.35);
+    -webkit-user-select: none;
+  }
+  .fetch-btn:active { transform: scale(0.97); }
+  .fetch-btn:disabled { opacity: 0.5; transform: none; pointer-events: none; }
+
+  /* ── Status ── */
+  .status {
+    display: none;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .status.show { display: block; }
+  .status-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--muted);
+  }
+  .spinner {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border: 2px solid var(--border2);
+    border-top-color: var(--orange);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .status-text { font-family: 'DM Mono', monospace; font-size: 12px; }
+
+  /* ── Product card ── */
+  .product-card {
+    display: none;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .product-card.show { display: block; }
+
+  .product-img-strip {
+    display: flex;
+    gap: 4px;
+    padding: 12px 12px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .product-img-strip::-webkit-scrollbar { display: none; }
+  .product-img-strip img {
+    width: 72px; height: 72px; flex-shrink: 0;
+    border-radius: 10px; object-fit: cover;
+    background: var(--border);
+    border: 1.5px solid var(--border2);
+  }
+
+  .product-info {
+    padding: 14px;
+  }
+  .product-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .price-col label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .price-col .price-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 800;
+  }
+  .price-col .price-val.source { color: var(--text); }
+  .price-col .price-val.ebay   { color: var(--green); }
+  .price-arrow { font-size: 20px; color: var(--dim); }
+
+  .meta-chips {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; padding: 4px 10px;
+    background: var(--bg); border: 1px solid var(--border2);
+    border-radius: 20px; color: var(--muted);
+    white-space: nowrap;
+  }
+  .chip.good { border-color: var(--green); color: var(--green); }
+
+  /* ── Markup slider ── */
+  .markup-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg); border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .markup-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    white-space: nowrap;
+  }
+  .markup-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border2);
+    border-radius: 2px;
+    outline: none;
+  }
+  .markup-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    background: var(--blue);
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(41,121,255,0.4);
+  }
+  .markup-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 800;
+    color: var(--blue);
+    min-width: 38px; text-align: right;
+  }
+
+  /* ── Action buttons ── */
+  .actions {
+    display: flex; gap: 10px;
+  }
+  .action-btn {
+    flex: 1; padding: 16px 10px;
+    border: none; border-radius: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.1s;
+    -webkit-user-select: none;
+  }
+  .action-btn:active { transform: scale(0.96); }
+  .action-btn.ebay {
+    background: linear-gradient(135deg, var(--blue), #00b0ff);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(41,121,255,0.35);
+  }
+  .action-btn.copy {
+    background: var(--border2);
+    color: var(--text);
+    flex: 0 0 auto;
+    width: 52px;
+    padding: 16px;
+  }
+
+  /* ── Specs accordion ── */
+  .specs-toggle {
+    width: 100%;
+    background: none; border: none;
+    padding: 10px 0 0;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    display: flex; align-items: center; gap: 6px;
+    cursor: pointer;
+    -webkit-user-select: none;
+  }
+  .specs-toggle .arrow { transition: transform 0.2s; }
+  .specs-toggle.open .arrow { transform: rotate(180deg); }
+
+  .specs-list {
+    display: none;
+    margin-top: 10px;
+    background: var(--bg);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .specs-list.show { display: block; }
+  .spec-row {
+    display: flex;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-key {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    width: 120px; flex-shrink: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .spec-val { font-size: 12px; color: var(--text); line-height: 1.4; }
+
+  /* ── Error ── */
+  .error-card {
+    display: none;
+    background: rgba(255,50,50,0.08);
+    border: 1.5px solid rgba(255,50,50,0.25);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #ff6060;
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+  .error-card.show { display: block; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 16px; right: 16px;
+    background: #1a1a2e;
+    border: 1.5px solid var(--green);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 13px; color: var(--green);
+    font-family: 'DM Mono', monospace;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+    z-index: 999;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── Install banner ── */
+  .install-hint {
+    background: linear-gradient(135deg, rgba(41,121,255,0.1), rgba(255,94,26,0.1));
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .install-hint .hint-icon { font-size: 20px; flex-shrink: 0; }
+  .install-hint span { line-height: 1.5; }
+  .install-hint strong { color: var(--text); }
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🔄</div>
+    <div class="logo-text">Ali → eBay</div>
+  </div>
+  <div class="tagline">mobile lister · paste url · go</div>
+</div>
+
+<div class="main">
+
+  <!-- Install hint -->
+  <div class="install-hint" id="installHint">
+    <span class="hint-icon">📲</span>
+    <span><strong>Save to home screen</strong> — tap Share then "Add to Home Screen" for one-tap access</span>
+  </div>
+
+  <!-- URL input -->
+  <div class="card">
+    <div class="card-label">AliExpress Product URL</div>
+    <div class="url-row">
+      <textarea
+        class="url-input"
+        id="urlInput"
+        placeholder="Paste AliExpress link here…"
+        rows="1"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      ></textarea>
+      <button class="paste-btn" id="pasteBtn" title="Paste from clipboard">📋</button>
+    </div>
+    <button class="fetch-btn" id="fetchBtn">
+      <span id="fetchBtnText">🔍 Fetch Product</span>
+    </button>
+  </div>
+
+  <!-- Status -->
+  <div class="status" id="statusCard">
+    <div class="status-row">
+      <div class="spinner"></div>
+      <div class="status-text" id="statusText">Fetching product data…</div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-card" id="errorCard"></div>
+
+  <!-- Product card -->
+  <div class="product-card" id="productCard">
+
+    <!-- Image strip -->
+    <div class="product-img-strip" id="imgStrip"></div>
+
+    <div class="product-info">
+      <div class="product-title" id="productTitle"></div>
+
+      <!-- Prices -->
+      <div class="price-row">
+        <div class="price-col">
+          <label>AliExpress</label>
+          <div class="price-val source" id="priceSource">—</div>
+        </div>
+        <div class="price-arrow">→</div>
+        <div class="price-col" style="text-align:right">
+          <label>Your eBay price</label>
+          <div class="price-val ebay" id="priceEbay">—</div>
+        </div>
+      </div>
+
+      <!-- Markup slider -->
+      <div class="markup-row">
+        <span class="markup-label">Markup</span>
+        <input type="range" class="markup-slider" id="markupSlider" min="0" max="200" value="20" step="1">
+        <span class="markup-val" id="markupVal">20%</span>
+      </div>
+
+      <!-- Meta chips -->
+      <div class="meta-chips" id="metaChips"></div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="action-btn ebay" id="openEbayBtn">
+          🛒 List on eBay
+        </button>
+        <button class="action-btn copy" id="copyBtn" title="Copy product details">📄</button>
+      </div>
+
+      <!-- Specs toggle -->
+      <button class="specs-toggle" id="specsToggle">
+        <span class="arrow">▼</span>
+        <span id="specsToggleLabel">Show specs</span>
+      </button>
+      <div class="specs-list" id="specsList"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Config ──────────────────────────────────────────────────────────────────
+const EBAY_TEMPLATE = 'https://www.ebay.co.uk/lstng?mode=AddItem&templateId=6708774013';
+const CORS_PROXY    = 'https://api.allorigins.win/get?url=';
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let product = null;
+let markup  = 20;
+
+// ─── DOM refs ────────────────────────────────────────────────────────────────
+const urlInput    = document.getElementById('urlInput');
+const pasteBtn    = document.getElementById('pasteBtn');
+const fetchBtn    = document.getElementById('fetchBtn');
+const fetchBtnTxt = document.getElementById('fetchBtnText');
+const statusCard  = document.getElementById('statusCard');
+const statusText  = document.getElementById('statusText');
+const errorCard   = document.getElementById('errorCard');
+const productCard = document.getElementById('productCard');
+const imgStrip    = document.getElementById('imgStrip');
+const markupSlider= document.getElementById('markupSlider');
+const markupVal   = document.getElementById('markupVal');
+const installHint = document.getElementById('installHint');
+
+// Hide install hint if already installed as PWA
+if (window.matchMedia('(display-mode: standalone)').matches) {
+  installHint.style.display = 'none';
+}
+
+// ─── Paste from clipboard ────────────────────────────────────────────────────
+pasteBtn.addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    urlInput.value = text;
+    autoResize();
+  } catch {
+    urlInput.focus();
+    showToast('Tap the field and paste manually');
+  }
+});
+
+// Auto-resize textarea
+function autoResize() {
+  urlInput.style.height = 'auto';
+  urlInput.style.height = Math.min(urlInput.scrollHeight, 100) + 'px';
+}
+urlInput.addEventListener('input', autoResize);
+
+// ─── Markup slider ───────────────────────────────────────────────────────────
+markupSlider.addEventListener('input', () => {
+  markup = parseInt(markupSlider.value);
+  markupVal.textContent = markup + '%';
+  updateEbayPrice();
+});
+
+function calcEbayPrice(raw) {
+  if (!raw) return null;
+  const base = parseFloat(String(raw).replace(/[^0-9.]/g, ''));
+  if (isNaN(base)) return null;
+  let price = base + Math.max(base * markup / 100, 2);
+  return (Math.floor(price) + 0.99).toFixed(2);
+}
+
+function updateEbayPrice() {
+  if (!product?.price) return;
+  const ep = calcEbayPrice(product.price);
+  document.getElementById('priceEbay').textContent = ep ? '£' + ep : '—';
+}
+
+// ─── Fetch product ───────────────────────────────────────────────────────────
+fetchBtn.addEventListener('click', fetchProduct);
+urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchProduct(); } });
+
+async function fetchProduct() {
+  const url = urlInput.value.trim();
+  if (!url || !url.includes('aliexpress')) {
+    showError('Please paste a valid AliExpress product URL');
+    return;
+  }
+
+  setLoading(true);
+  hideAll();
+  statusCard.classList.add('show');
+
+  try {
+    setStatus('Fetching product page…');
+    const html = await fetchHtml(url);
+
+    setStatus('Extracting product data…');
+    product = parseProduct(html, url);
+
+    if (!product.title) throw new Error('Could not find product title. Make sure it\'s a product page URL.');
+
+    setStatus('Done!');
+    statusCard.classList.remove('show');
+    renderProduct();
+
+  } catch (err) {
+    statusCard.classList.remove('show');
+    showError(err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function fetchHtml(url) {
+  // Use CORS proxy to fetch AliExpress page
+  const proxyUrl = CORS_PROXY + encodeURIComponent(url);
+  const res = await fetch(proxyUrl);
+  if (!res.ok) throw new Error('Failed to fetch page (HTTP ' + res.status + ')');
+  const data = await res.json();
+  if (!data.contents) throw new Error('Empty response from proxy');
+  return data.contents;
+}
+
+// ─── Parser ──────────────────────────────────────────────────────────────────
+function parseProduct(html, url) {
+  const p = {
+    title: '', price: '', images: [],
+    specifications: [], variants: [], url
+  };
+
+  // Create a sandboxed DOM to parse safely
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  // ── Title
+  const titleSelectors = [
+    'h1[data-pl="product-title"]',
+    '[class*="product-title"]',
+    '[class*="title--wrap"]',
+    'h1'
+  ];
+  for (const sel of titleSelectors) {
+    const el = doc.querySelector(sel);
+    if (el?.textContent?.trim().length > 5) {
+      p.title = el.textContent.trim(); break;
+    }
+  }
+
+  // ── Price — try class selectors then JSON blobs
+  const priceSelectors = [
+    '[class*="price-default--current"]',
+    '[class*="price--current"]',
+    '[class*="price--currentPriceText"]',
+    '[class*="uniform-banner-box-price"]',
+    '[class*="product-price"]',
+    '.product-price-value',
+  ];
+  for (const sel of priceSelectors) {
+    const el = doc.querySelector(sel);
+    if (el) {
+      const raw = el.textContent.trim();
+      if (/\d/.test(raw)) {
+        const num = raw.replace(/[^\d.,]/g, '').replace(',', '.');
+        const val = parseFloat(num);
+        if (!isNaN(val) && val > 0) { p.price = val.toFixed(2); break; }
+      }
+    }
+  }
+
+  // Price from embedded JSON if not found
+  if (!p.price) {
+    const scripts = Array.from(doc.querySelectorAll('script'));
+    for (const s of scripts) {
+      const t = s.textContent;
+      const m = t.match(/"(?:salePrice|currentPrice|price)"\s*:\s*\{[^}]*"value"\s*:\s*([\d.]+)/);
+      if (m) { const v = parseFloat(m[1]); if (v > 0) { p.price = v.toFixed(2); break; } }
+      const m2 = t.match(/"(?:minAmount|salePrice|price)"\s*:\s*"?([\d.]+)"?/);
+      if (m2) { const v = parseFloat(m2[1]); if (v > 0.5 && v < 100000) { p.price = v.toFixed(2); break; } }
+    }
+  }
+
+  // ── Images from page
+  const imageSet = new Set();
+  doc.querySelectorAll('img').forEach(img => {
+    for (const attr of ['src','data-src','data-lazyload']) {
+      const src = img.getAttribute(attr);
+      if (src?.includes('alicdn.com') && !src.includes('/icon') && !src.includes('logo')) {
+        const clean = src.replace(/\?.*$/,'').replace(/_\d+x\d+\./i,'.').replace(/\.webp$/i,'.jpg');
+        imageSet.add(clean);
+      }
+    }
+  });
+  // Also from JSON blobs
+  const scripts2 = Array.from(doc.querySelectorAll('script'));
+  for (const s of scripts2) {
+    const matches = s.textContent.matchAll(/"(https:\/\/ae01\.alicdn\.com\/kf\/[^"]{10,}\.(jpg|jpeg|png)[^"]*)"/g);
+    for (const m of matches) {
+      const clean = m[1].replace(/\?.*$/,'').replace(/_\d+x\d+\./i,'.').replace(/\\u002F/g,'/');
+      imageSet.add(clean);
+    }
+  }
+  p.images = [...imageSet].slice(0, 12);
+
+  // ── Specs
+  const specRows = doc.querySelectorAll('[class*="specification"] tr, [class*="Specification"] tr, table tr');
+  specRows.forEach(row => {
+    const cells = row.querySelectorAll('td,th');
+    if (cells.length >= 2) {
+      const k = cells[0].textContent.trim().replace(/:$/,'');
+      const v = cells[1].textContent.trim();
+      if (k && v && k.length < 80 && v.length < 200) p.specifications.push({ key: k, value: v });
+    }
+  });
+
+  return p;
+}
+
+// ─── Render product ──────────────────────────────────────────────────────────
+function renderProduct() {
+  // Title
+  document.getElementById('productTitle').textContent = product.title;
+
+  // Images
+  imgStrip.innerHTML = '';
+  if (product.images.length) {
+    product.images.slice(0, 8).forEach(src => {
+      const img = document.createElement('img');
+      img.src = src;
+      img.onerror = () => img.style.display = 'none';
+      imgStrip.appendChild(img);
+    });
+  } else {
+    imgStrip.style.display = 'none';
+  }
+
+  // Source price
+  const srcPrice = product.price ? '£' + product.price : '—';
+  document.getElementById('priceSource').textContent = srcPrice;
+  updateEbayPrice();
+
+  // Meta chips
+  const chips = document.getElementById('metaChips');
+  chips.innerHTML = '';
+  const addChip = (text, good) => {
+    const c = document.createElement('span');
+    c.className = 'chip' + (good ? ' good' : '');
+    c.textContent = text;
+    chips.appendChild(c);
+  };
+  if (product.images.length) addChip('🖼 ' + product.images.length + ' images', true);
+  if (product.specifications.length) addChip('📋 ' + product.specifications.length + ' specs', true);
+  if (product.price) addChip('💰 £' + product.price, true);
+  addChip('🏷 Buy It Now', false);
+  addChip('📦 New', false);
+
+  // Specs
+  const specsList = document.getElementById('specsList');
+  specsList.innerHTML = '';
+  if (product.specifications.length) {
+    product.specifications.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'spec-row';
+      row.innerHTML = `<span class="spec-key">${s.key}</span><span class="spec-val">${s.value}</span>`;
+      specsList.appendChild(row);
+    });
+    document.getElementById('specsToggleLabel').textContent = 'Show ' + product.specifications.length + ' specs';
+  } else {
+    document.getElementById('specsToggle').style.display = 'none';
+  }
+
+  productCard.classList.add('show');
+}
+
+// ─── Specs toggle ─────────────────────────────────────────────────────────────
+document.getElementById('specsToggle').addEventListener('click', function() {
+  const list = document.getElementById('specsList');
+  const isOpen = list.classList.toggle('show');
+  this.classList.toggle('open', isOpen);
+  document.getElementById('specsToggleLabel').textContent =
+    (isOpen ? 'Hide' : 'Show') + ' ' + product.specifications.length + ' specs';
+});
+
+// ─── Open eBay ───────────────────────────────────────────────────────────────
+document.getElementById('openEbayBtn').addEventListener('click', () => {
+  if (!product) return;
+
+  const ebayPrice = calcEbayPrice(product.price);
+  const title     = (product.title || '').slice(0, 80);
+
+  // Build a prefill URL — eBay's listing page accepts some query params
+  // We also store the product in sessionStorage so if they open eBay
+  // in the same browser, data is available
+  const data = {
+    title,
+    price: ebayPrice,
+    description: buildDescription(),
+    images: product.images,
+    specs: product.specifications,
+    timestamp: Date.now()
+  };
+  try { sessionStorage.setItem('ali2ebay_mobile', JSON.stringify(data)); } catch {}
+
+  // Copy key info to clipboard so user can paste manually if needed
+  const clip = `Title: ${title}\nPrice: £${ebayPrice}\n\n${buildDescription()}`;
+  navigator.clipboard?.writeText(clip).catch(() => {});
+
+  // Open eBay template
+  window.open(EBAY_TEMPLATE, '_blank');
+
+  showToast('✅ eBay opened! Product details copied to clipboard — paste in description if needed.');
+});
+
+// ─── Copy details ─────────────────────────────────────────────────────────────
+document.getElementById('copyBtn').addEventListener('click', () => {
+  if (!product) return;
+  const text = `${product.title}\n\nPrice: £${calcEbayPrice(product.price)}\n\n${buildDescription()}`;
+  navigator.clipboard?.writeText(text).then(() => showToast('📋 Copied to clipboard!')).catch(() => showToast('Long-press to copy'));
+});
+
+function buildDescription() {
+  let d = '';
+  if (product.specifications?.length) {
+    d += 'Specifications:\n';
+    d += product.specifications.map(s => `${s.key}: ${s.value}`).join('\n');
+    d += '\n\n';
+  }
+  d += 'Brand new. Fast dispatch. Securely packaged.';
+  return d;
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function setLoading(on) {
+  fetchBtn.disabled = on;
+  fetchBtnTxt.textContent = on ? '⏳ Fetching…' : '🔍 Fetch Product';
+}
+
+function setStatus(text) {
+  statusText.textContent = text;
+}
+
+function showError(msg) {
+  errorCard.textContent = '⚠️ ' + msg;
+  errorCard.classList.add('show');
+}
+
+function hideAll() {
+  statusCard.classList.remove('show');
+  errorCard.classList.remove('show');
+  productCard.classList.remove('show');
+}
+
+function showToast(msg, ms = 3500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// Auto-paste if AliExpress URL is in clipboard on load
+(async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text?.includes('aliexpress.com/item')) {
+      urlInput.value = text;
+      autoResize();
+      showToast('AliExpress link detected — tap Fetch!');
+    }
+  } catch {}
+})();
+</script>
+</body>
+</html>
